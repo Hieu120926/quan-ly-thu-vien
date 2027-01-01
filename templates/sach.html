@@ -40,7 +40,7 @@
           <td>{{ s.the_loai }}</td>
           <td><span class="badge bg-{{ 'success' if s.so_luong > 0 else 'secondary' }}">{{ s.so_luong }}</span></td>
           <td class="text-end">
-            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editSach{{ s.id }}">Sửa</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editSach{{ s.id }}">Sửa</button>
             <form method="post" class="d-inline" onsubmit="return confirm('Xóa sách này?')">
               <input type="hidden" name="action" value="delete">
               <input type="hidden" name="id" value="{{ s.id }}">
@@ -48,23 +48,6 @@
             </form>
           </td>
         </tr>
-        <div class="modal fade" id="editSach{{ s.id }}" tabindex="-1">
-          <div class="modal-dialog">
-            <form method="post" class="modal-content">
-              <input type="hidden" name="action" value="edit">
-              <input type="hidden" name="id" value="{{ s.id }}">
-              <div class="modal-header"><h5 class="modal-title">Sửa sách</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-              <div class="modal-body">
-                <div class="mb-2"><label class="form-label">Mã sách</label><input name="ma_sach" value="{{ s.ma_sach }}" class="form-control" required></div>
-                <div class="mb-2"><label class="form-label">Tên sách</label><input name="ten_sach" value="{{ s.ten_sach }}" class="form-control" required></div>
-                <div class="mb-2"><label class="form-label">Tác giả</label><input name="tac_gia" value="{{ s.tac_gia }}" class="form-control" required></div>
-                <div class="mb-2"><label class="form-label">Thể loại</label><input name="the_loai" value="{{ s.the_loai }}" class="form-control" required></div>
-                <div class="mb-2"><label class="form-label">Số lượng</label><input type="number" min="0" name="so_luong" value="{{ s.so_luong }}" class="form-control" required></div>
-              </div>
-              <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Lưu</button></div>
-            </form>
-          </div>
-        </div>
         {% else %}
         <tr><td colspan="6" class="text-center text-muted py-3">Không có sách nào.</td></tr>
         {% endfor %}
@@ -72,6 +55,26 @@
     </table>
   </div>
 </div>
+
+{% for s in ds %}
+<div class="modal fade" id="editSach{{ s.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content">
+      <input type="hidden" name="action" value="edit">
+      <input type="hidden" name="id" value="{{ s.id }}">
+      <div class="modal-header"><h5 class="modal-title">Sửa sách</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Mã sách</label><input name="ma_sach" value="{{ s.ma_sach }}" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Tên sách</label><input name="ten_sach" value="{{ s.ten_sach }}" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Tác giả</label><input name="tac_gia" value="{{ s.tac_gia }}" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Thể loại</label><input name="the_loai" value="{{ s.the_loai }}" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Số lượng</label><input type="number" min="0" name="so_luong" value="{{ s.so_luong }}" class="form-control" required></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu</button></div>
+    </form>
+  </div>
+</div>
+{% endfor %}
 
 <div class="modal fade" id="addSachModal" tabindex="-1">
   <div class="modal-dialog">
@@ -85,7 +88,7 @@
         <div class="mb-2"><label class="form-label">Thể loại</label><input name="the_loai" class="form-control" required></div>
         <div class="mb-2"><label class="form-label">Số lượng</label><input type="number" min="0" name="so_luong" value="1" class="form-control" required></div>
       </div>
-      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Thêm</button></div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Thêm</button></div>
     </form>
   </div>
 </div>

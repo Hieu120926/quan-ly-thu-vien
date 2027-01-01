@@ -38,7 +38,7 @@
           <td>{{ d.lop }}</td>
           <td>{{ d.sdt or '' }}</td>
           <td class="text-end">
-            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editDG{{ d.id }}">Sửa</button>
+            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editDG{{ d.id }}">Sửa</button>
             <form method="post" class="d-inline" onsubmit="return confirm('Xóa độc giả này?')">
               <input type="hidden" name="action" value="delete">
               <input type="hidden" name="id" value="{{ d.id }}">
@@ -46,22 +46,6 @@
             </form>
           </td>
         </tr>
-        <div class="modal fade" id="editDG{{ d.id }}" tabindex="-1">
-          <div class="modal-dialog">
-            <form method="post" class="modal-content">
-              <input type="hidden" name="action" value="edit">
-              <input type="hidden" name="id" value="{{ d.id }}">
-              <div class="modal-header"><h5 class="modal-title">Sửa độc giả</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
-              <div class="modal-body">
-                <div class="mb-2"><label class="form-label">Mã độc giả</label><input name="ma_dg" value="{{ d.ma_dg }}" class="form-control" required></div>
-                <div class="mb-2"><label class="form-label">Họ tên</label><input name="ho_ten" value="{{ d.ho_ten }}" class="form-control" required></div>
-                <div class="mb-2"><label class="form-label">Lớp</label><input name="lop" value="{{ d.lop }}" class="form-control" required></div>
-                <div class="mb-2"><label class="form-label">Số điện thoại</label><input name="sdt" value="{{ d.sdt or '' }}" class="form-control"></div>
-              </div>
-              <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Lưu</button></div>
-            </form>
-          </div>
-        </div>
         {% else %}
         <tr><td colspan="5" class="text-center text-muted py-3">Không có độc giả nào.</td></tr>
         {% endfor %}
@@ -69,6 +53,25 @@
     </table>
   </div>
 </div>
+
+{% for d in ds %}
+<div class="modal fade" id="editDG{{ d.id }}" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content">
+      <input type="hidden" name="action" value="edit">
+      <input type="hidden" name="id" value="{{ d.id }}">
+      <div class="modal-header"><h5 class="modal-title">Sửa độc giả</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Mã độc giả</label><input name="ma_dg" value="{{ d.ma_dg }}" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Họ tên</label><input name="ho_ten" value="{{ d.ho_ten }}" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Lớp</label><input name="lop" value="{{ d.lop }}" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Số điện thoại</label><input name="sdt" value="{{ d.sdt or '' }}" class="form-control"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Lưu</button></div>
+    </form>
+  </div>
+</div>
+{% endfor %}
 
 <div class="modal fade" id="addDGModal" tabindex="-1">
   <div class="modal-dialog">
@@ -81,7 +84,7 @@
         <div class="mb-2"><label class="form-label">Lớp</label><input name="lop" class="form-control" required></div>
         <div class="mb-2"><label class="form-label">Số điện thoại</label><input name="sdt" class="form-control"></div>
       </div>
-      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Thêm</button></div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button type="submit" class="btn btn-primary">Thêm</button></div>
     </form>
   </div>
 </div>
