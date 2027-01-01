@@ -1,0 +1,92 @@
+{% extends "base.html" %}
+{% block title %}Quản lý sách{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0">Quản lý sách</h4>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addSachModal">
+    <i class="bi bi-plus-lg me-1"></i>Thêm sách
+  </button>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Tìm mã sách, tên sách, tác giả, thể loại...">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary">Tìm kiếm</button>
+    {% if q %}<a href="{{ url_for('sach') }}" class="btn btn-outline-secondary">Xóa lọc</a>{% endif %}
+  </div>
+</form>
+
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Mã sách</th>
+          <th>Tên sách</th>
+          <th>Tác giả</th>
+          <th>Thể loại</th>
+          <th>Số lượng</th>
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for s in ds %}
+        <tr>
+          <td class="fw-semibold">{{ s.ma_sach }}</td>
+          <td>{{ s.ten_sach }}</td>
+          <td>{{ s.tac_gia }}</td>
+          <td>{{ s.the_loai }}</td>
+          <td><span class="badge bg-{{ 'success' if s.so_luong > 0 else 'secondary' }}">{{ s.so_luong }}</span></td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editSach{{ s.id }}">Sửa</button>
+            <form method="post" class="d-inline" onsubmit="return confirm('Xóa sách này?')">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="{{ s.id }}">
+              <button class="btn btn-sm btn-outline-danger">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        <div class="modal fade" id="editSach{{ s.id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <form method="post" class="modal-content">
+              <input type="hidden" name="action" value="edit">
+              <input type="hidden" name="id" value="{{ s.id }}">
+              <div class="modal-header"><h5 class="modal-title">Sửa sách</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+              <div class="modal-body">
+                <div class="mb-2"><label class="form-label">Mã sách</label><input name="ma_sach" value="{{ s.ma_sach }}" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Tên sách</label><input name="ten_sach" value="{{ s.ten_sach }}" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Tác giả</label><input name="tac_gia" value="{{ s.tac_gia }}" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Thể loại</label><input name="the_loai" value="{{ s.the_loai }}" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Số lượng</label><input type="number" min="0" name="so_luong" value="{{ s.so_luong }}" class="form-control" required></div>
+              </div>
+              <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Lưu</button></div>
+            </form>
+          </div>
+        </div>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Không có sách nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="addSachModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content">
+      <input type="hidden" name="action" value="add">
+      <div class="modal-header"><h5 class="modal-title">Thêm sách mới</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Mã sách</label><input name="ma_sach" class="form-control" required placeholder="S006"></div>
+        <div class="mb-2"><label class="form-label">Tên sách</label><input name="ten_sach" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Tác giả</label><input name="tac_gia" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Thể loại</label><input name="the_loai" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Số lượng</label><input type="number" min="0" name="so_luong" value="1" class="form-control" required></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Thêm</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

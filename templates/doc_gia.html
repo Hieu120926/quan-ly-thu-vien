@@ -1,0 +1,88 @@
+{% extends "base.html" %}
+{% block title %}Quản lý độc giả{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0">Quản lý độc giả</h4>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addDGModal">
+    <i class="bi bi-plus-lg me-1"></i>Thêm độc giả
+  </button>
+</div>
+
+<form class="row g-2 mb-3" method="get">
+  <div class="col-md-5">
+    <input type="text" name="q" value="{{ q }}" class="form-control" placeholder="Tìm mã độc giả, họ tên, lớp, SĐT...">
+  </div>
+  <div class="col-auto">
+    <button class="btn btn-outline-primary">Tìm kiếm</button>
+    {% if q %}<a href="{{ url_for('doc_gia') }}" class="btn btn-outline-secondary">Xóa lọc</a>{% endif %}
+  </div>
+</form>
+
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Mã ĐG</th>
+          <th>Họ tên</th>
+          <th>Lớp</th>
+          <th>Số điện thoại</th>
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for d in ds %}
+        <tr>
+          <td class="fw-semibold">{{ d.ma_dg }}</td>
+          <td>{{ d.ho_ten }}</td>
+          <td>{{ d.lop }}</td>
+          <td>{{ d.sdt or '' }}</td>
+          <td class="text-end">
+            <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editDG{{ d.id }}">Sửa</button>
+            <form method="post" class="d-inline" onsubmit="return confirm('Xóa độc giả này?')">
+              <input type="hidden" name="action" value="delete">
+              <input type="hidden" name="id" value="{{ d.id }}">
+              <button class="btn btn-sm btn-outline-danger">Xóa</button>
+            </form>
+          </td>
+        </tr>
+        <div class="modal fade" id="editDG{{ d.id }}" tabindex="-1">
+          <div class="modal-dialog">
+            <form method="post" class="modal-content">
+              <input type="hidden" name="action" value="edit">
+              <input type="hidden" name="id" value="{{ d.id }}">
+              <div class="modal-header"><h5 class="modal-title">Sửa độc giả</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+              <div class="modal-body">
+                <div class="mb-2"><label class="form-label">Mã độc giả</label><input name="ma_dg" value="{{ d.ma_dg }}" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Họ tên</label><input name="ho_ten" value="{{ d.ho_ten }}" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Lớp</label><input name="lop" value="{{ d.lop }}" class="form-control" required></div>
+                <div class="mb-2"><label class="form-label">Số điện thoại</label><input name="sdt" value="{{ d.sdt or '' }}" class="form-control"></div>
+              </div>
+              <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Lưu</button></div>
+            </form>
+          </div>
+        </div>
+        {% else %}
+        <tr><td colspan="5" class="text-center text-muted py-3">Không có độc giả nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="addDGModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content">
+      <input type="hidden" name="action" value="add">
+      <div class="modal-header"><h5 class="modal-title">Thêm độc giả mới</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2"><label class="form-label">Mã độc giả</label><input name="ma_dg" class="form-control" required placeholder="DG005"></div>
+        <div class="mb-2"><label class="form-label">Họ tên</label><input name="ho_ten" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Lớp</label><input name="lop" class="form-control" required></div>
+        <div class="mb-2"><label class="form-label">Số điện thoại</label><input name="sdt" class="form-control"></div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Thêm</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}

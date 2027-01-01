@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+{% block title %}Tổng quan - Quản lý thư viện{% endblock %}
+{% block content %}
+<h4 class="fw-bold mb-3">Tổng quan hệ thống</h4>
+<div class="row g-3 mb-4">
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">Đầu sách</div>
+      <div class="fs-2 fw-bold text-primary">{{ sach_stat.dau_sach }}</div>
+      <div class="small text-secondary">Tổng bản còn: {{ sach_stat.tong_ban }}</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">Độc giả</div>
+      <div class="fs-2 fw-bold text-success">{{ dg_stat.tong_dg }}</div>
+      <div class="small text-secondary">Đã đăng ký</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">Đang mượn</div>
+      <div class="fs-2 fw-bold text-warning">{{ muon_stat.dang_muon }}</div>
+      <div class="small text-secondary">Phiếu chưa trả</div>
+    </div>
+  </div>
+  <div class="col-6 col-lg-3">
+    <div class="card stat-card p-3">
+      <div class="text-muted small">Quá hạn</div>
+      <div class="fs-2 fw-bold text-danger">{{ quahan_stat.qua_han }}</div>
+      <div class="small text-secondary">Cần nhắc trả</div>
+    </div>
+  </div>
+</div>
+
+<div class="card p-3">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h6 class="fw-bold mb-0">Phiếu mượn gần đây</h6>
+    <a href="{{ url_for('muon_tra') }}" class="btn btn-sm btn-outline-primary">Xem tất cả</a>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Sách</th>
+          <th>Độc giả</th>
+          <th>Ngày mượn</th>
+          <th>Hạn trả</th>
+          <th>Trạng thái</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in recent %}
+        <tr>
+          <td>{{ row.id }}</td>
+          <td>{{ row.ma_sach }} - {{ row.ten_sach }}</td>
+          <td>{{ row.ma_dg }} - {{ row.ho_ten }}</td>
+          <td>{{ row.ngay_muon }}</td>
+          <td>{{ row.han_tra }}</td>
+          <td>
+            {% if row.trang_thai == 'Đã trả' %}
+              <span class="badge bg-success">Đã trả</span>
+            {% elif row.han_tra < today %}
+              <span class="badge bg-danger">Quá hạn</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Đang mượn</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">Chưa có dữ liệu phiếu mượn.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

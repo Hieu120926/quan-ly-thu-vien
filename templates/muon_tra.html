@@ -1,0 +1,101 @@
+{% extends "base.html" %}
+{% block title %}Quản lý mượn / trả{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+  <h4 class="fw-bold mb-0">Quản lý mượn / trả</h4>
+  <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#borrowModal">
+    <i class="bi bi-journal-plus me-1"></i>Lập phiếu mượn
+  </button>
+</div>
+
+<div class="mb-3">
+  <a href="{{ url_for('muon_tra') }}" class="btn btn-sm {{ 'btn-primary' if not status else 'btn-outline-primary' }}">Tất cả</a>
+  <a href="{{ url_for('muon_tra', status='Đang mượn') }}" class="btn btn-sm {{ 'btn-warning' if status == 'Đang mượn' else 'btn-outline-warning' }}">Đang mượn</a>
+  <a href="{{ url_for('muon_tra', status='Đã trả') }}" class="btn btn-sm {{ 'btn-success' if status == 'Đã trả' else 'btn-outline-success' }}">Đã trả</a>
+</div>
+
+<div class="card p-3">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Sách</th>
+          <th>Độc giả</th>
+          <th>Ngày mượn</th>
+          <th>Hạn trả</th>
+          <th>Ngày trả</th>
+          <th>Trạng thái</th>
+          <th class="text-end">Thao tác</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for pm in ds_pm %}
+        <tr>
+          <td>{{ pm.id }}</td>
+          <td>{{ pm.ma_sach }} - {{ pm.ten_sach }}</td>
+          <td>{{ pm.ma_dg }} - {{ pm.ho_ten }}</td>
+          <td>{{ pm.ngay_muon }}</td>
+          <td>{{ pm.han_tra }}</td>
+          <td>{{ pm.ngay_tra or '-' }}</td>
+          <td>
+            {% if pm.trang_thai == 'Đã trả' %}
+              <span class="badge bg-success">Đã trả</span>
+            {% elif pm.han_tra < today %}
+              <span class="badge bg-danger">Quá hạn</span>
+            {% else %}
+              <span class="badge bg-warning text-dark">Đang mượn</span>
+            {% endif %}
+          </td>
+          <td class="text-end">
+            {% if pm.trang_thai == 'Đang mượn' %}
+            <form method="post" class="d-inline">
+              <input type="hidden" name="action" value="return">
+              <input type="hidden" name="id" value="{{ pm.id }}">
+              <button class="btn btn-sm btn-success">Trả sách</button>
+            </form>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="8" class="text-center text-muted py-3">Chưa có phiếu mượn nào.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="modal fade" id="borrowModal" tabindex="-1">
+  <div class="modal-dialog">
+    <form method="post" class="modal-content">
+      <input type="hidden" name="action" value="borrow">
+      <div class="modal-header"><h5 class="modal-title">Lập phiếu mượn</h5><button type="button" class="btn-close" data-bs-dismiss="modal"></button></div>
+      <div class="modal-body">
+        <div class="mb-2">
+          <label class="form-label">Chọn sách</label>
+          <select name="id_sach" class="form-select" required>
+            {% for s in ds_sach %}
+            <option value="{{ s.id }}" {% if s.so_luong <= 0 %}disabled{% endif %}>
+              {{ s.ma_sach }} - {{ s.ten_sach }} (còn {{ s.so_luong }})
+            </option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Chọn độc giả</label>
+          <select name="id_doc_gia" class="form-select" required>
+            {% for d in ds_dg %}
+            <option value="{{ d.id }}">{{ d.ma_dg }} - {{ d.ho_ten }} ({{ d.lop }})</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div class="mb-2">
+          <label class="form-label">Hạn trả</label>
+          <input type="date" name="han_tra" value="{{ default_due }}" class="form-control" required>
+        </div>
+      </div>
+      <div class="modal-footer"><button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button><button class="btn btn-primary">Lập phiếu</button></div>
+    </form>
+  </div>
+</div>
+{% endblock %}
