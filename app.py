@@ -493,5 +493,123 @@ def goi_dich_vu():
     )
 
 
+
+
+@app.route("/register", methods=["GET", "POST"])
+def register():
+    if "user" in session:
+        return redirect(url_for("index"))
+    if request.method == "POST":
+        username = request.form.get("username", "").strip()
+        password = request.form.get("password", "")
+        confirm = request.form.get("confirm_password", "")
+        if len(username) < 3:
+            flash("Tên tài khoản phải có ít nhất 3 ký tự.", "danger")
+            return redirect(url_for("register"))
+        if len(password) < 4:
+            flash("Mật khẩu phải có ít nhất 4 ký tự.", "danger")
+            return redirect(url_for("register"))
+        if password != confirm:
+            flash("Mật khẩu xác nhận không khớp.", "danger")
+            return redirect(url_for("register"))
+        conn = get_conn()
+        try:
+            with conn:
+                with conn.cursor() as cur:
+                    lib = get_current_library(cur)
+                    cur.execute("SELECT COUNT(*) AS c FROM admins")
+                    cnt_admin = cur.fetchone()["c"]
+                    if lib and lib["max_tai_khoan"] is not None and cnt_admin >= lib["max_tai_khoan"]:
+                        flash(
+                            f"Gói {lib['ten_goi']} chỉ cho phép tối đa {lib['max_tai_khoan']} tài khoản thủ thư. Vui lòng đăng nhập tài khoản quản trị để nâng cấp gói.",
+                            "warning",
+                        )
+                        return redirect(url_for("register"))
+                    cur.execute(
+                        "INSERT INTO admins (username, password_hash) VALUES (%s, %s)",
+                        (username, generate_password_hash(password)),
+                    )
+            flash("Đăng ký tài khoản thành công! Vui lòng đăng nhập.", "success")
+            return redirect(url_for("login"))
+        except psycopg2.IntegrityError:
+            flash("Tên tài khoản đã tồn tại, vui lòng chọn tên khác.", "danger")
+        finally:
+            conn.close()
+    return render_template("register.html")
+
+
+@app.route("/tai-khoan", methods=["GET", "POST"])
+@login_required
+def tai_khoan():
+    conn = get_conn()
+    try:
+        if request.method == "POST":
+            action = request.form.get("action")
+            try:
+                with conn:
+                    with conn.cursor() as cur:
+                        if action == "add":
+                            username = request.form.get("username", "").strip()
+                            password = request.form.get("password", "")
+                            confirm = request.form.get("confirm_password", "")
+                            if len(username) < 3 or len(password) < 4:
+                                flash("Tài khoản tối thiểu 3 ký tự và mật khẩu tối thiểu 4 ký tự.", "danger")
+                                return redirect(url_for("tai_khoan"))
+                            if password != confirm:
+                                flash("Mật khẩu xác nhận không khớp.", "danger")
+                                return redirect(url_for("tai_khoan"))
+                            lib = get_current_library(cur)
+                            cur.execute("SELECT COUNT(*) AS c FROM admins")
+                            cnt_admin = cur.fetchone()["c"]
+                            if lib and lib["max_tai_khoan"] is not None and cnt_admin >= lib["max_tai_khoan"]:
+                                flash(
+                                    f"Gói {lib['ten_goi']} chỉ cho phép tối đa {lib['max_tai_khoan']} tài khoản thủ thư. Vui lòng nâng cấp gói tại mục Gói dịch vụ.",
+                                    "warning",
+                                )
+                                return redirect(url_for("tai_khoan"))
+                            cur.execute(
+                                "INSERT INTO admins (username, password_hash) VALUES (%s, %s)",
+                                (username, generate_password_hash(password)),
+                            )
+                            flash(f"Đã tạo tài khoản '{username}' thành công.", "success")
+                        elif action == "change_password":
+                            acc_id = int(request.form["id"])
+                            new_pw = request.form.get("new_password", "")
+                            if len(new_pw) < 4:
+                                flash("Mật khẩu mới phải có ít nhất 4 ký tự.", "danger")
+                                return redirect(url_for("tai_khoan"))
+                            cur.execute(
+                                "UPDATE admins SET password_hash = %s WHERE id = %s",
+                                (generate_password_hash(new_pw), acc_id),
+                            )
+                            flash("Đã cập nhật mật khẩu thành công.", "success")
+                        elif action == "delete":
+                            acc_id = int(request.form["id"])
+                            cur.execute("SELECT username FROM admins WHERE id = %s", (acc_id,))
+                            target = cur.fetchone()
+                            cur.execute("SELECT COUNT(*) AS c FROM admins")
+                            total = cur.fetchone()["c"]
+                            if not target:
+                                flash("Không tìm thấy tài khoản.", "danger")
+                            elif total <= 1:
+                                flash("Không thể xóa tài khoản duy nhất còn lại.", "warning")
+                            elif target["username"] == session.get("user"):
+                                flash("Không thể tự xóa tài khoản đang đăng nhập.", "warning")
+                            else:
+                                cur.execute("DELETE FROM admins WHERE id = %s", (acc_id,))
+                                flash(f"Đã xóa tài khoản '{target['username']}'.", "success")
+            except psycopg2.IntegrityError:
+                flash("Tên tài khoản đã tồn tại.", "danger")
+            return redirect(url_for("tai_khoan"))
+
+        with conn.cursor() as cur:
+            library = get_current_library(cur)
+            cur.execute("SELECT id, username FROM admins ORDER BY id ASC")
+            ds = cur.fetchall()
+    finally:
+        conn.close()
+    return render_template("tai_khoan.html", ds=ds, library=library, current_user=session.get("user"))
+
+
 if __name__ == "__main__":
     app.run(debug=True, port=5000)
