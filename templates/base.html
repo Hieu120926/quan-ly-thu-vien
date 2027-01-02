@@ -26,6 +26,7 @@
           <li class="nav-item"><a class="nav-link {% if request.endpoint == 'sach' %}active fw-semibold{% endif %}" href="{{ url_for('sach') }}">Sách</a></li>
           <li class="nav-item"><a class="nav-link {% if request.endpoint == 'doc_gia' %}active fw-semibold{% endif %}" href="{{ url_for('doc_gia') }}">Độc giả</a></li>
           <li class="nav-item"><a class="nav-link {% if request.endpoint == 'muon_tra' %}active fw-semibold{% endif %}" href="{{ url_for('muon_tra') }}">Mượn / Trả</a></li>
+          <li class="nav-item"><a class="nav-link {% if request.endpoint == 'tai_khoan' %}active fw-semibold{% endif %}" href="{{ url_for('tai_khoan') }}">Tài khoản</a></li>
           <li class="nav-item"><a class="nav-link {% if request.endpoint == 'goi_dich_vu' %}active fw-semibold{% endif %}" href="{{ url_for('goi_dich_vu') }}"><i class="bi bi-star-fill me-1 text-warning"></i>Gói dịch vụ</a></li>
         </ul>
         <div class="d-flex align-items-center text-white">
